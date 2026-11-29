@@ -620,3 +620,18 @@ $("paymentDate").value = todayISO();
 setDeliveryFields();
 updateDispatchPreview();
 renderAll();
+
+// تسجيل التطبيق التقدمي للعمل دون اتصال بعد أول زيارة عبر HTTPS أو localhost.
+if ("serviceWorker" in navigator) {
+  const registerMatrahServiceWorker = () => {
+    if (!window.isSecureContext) {
+      console.info("يتطلب تشغيل Service Worker اتصالاً آمناً HTTPS أو localhost.");
+      return;
+    }
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
+      console.error("فشل تسجيل Service Worker:", err);
+    });
+  };
+  if (document.readyState === "complete") registerMatrahServiceWorker();
+  else window.addEventListener("load", registerMatrahServiceWorker, { once: true });
+}

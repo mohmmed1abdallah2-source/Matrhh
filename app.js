@@ -235,7 +235,7 @@ function balanceChips(balanceMap, subtractMap = {}) {
   const currencies = new Set([...Object.keys(balanceMap),...Object.keys(subtractMap)]);
   return [...currencies].sort().map(currency => {
     const value = (balanceMap[currency] || 0) - (subtractMap[currency] || 0);
-    const label = value > 0 ? "صافي له: " : value < 0 ? "صافي عليه: " : "متوازن: ";
+    const label = value > 0 ? "صافي موجب: " : value < 0 ? "صافي سالب: " : "متوازن: ";
     const cls = value > 0 ? "credit" : value < 0 ? "debt" : "zero";
     return '<span class="balance-chip ' + cls + '">' + label + escapeHTML(formatMoney(Math.abs(value),currency)) + '</span>';
   }).join("");
@@ -278,6 +278,7 @@ function updateFleetEntryFields() {
   $("fleetDriverWrap").hidden = !isDriverPayment;
   $("fleetVehicleWrap").hidden = isDriverPayment;
   $("fuelLitersWrap").hidden = type !== "fuel";
+  $("fuelLiters").required = type === "fuel";
 }
 
 function dispatchAmount() {
@@ -327,8 +328,8 @@ $("fleetEntryForm").addEventListener("submit",e => {
   if (!amountCents || amountCents<=0) return notify("أدخل مبلغاً أكبر من صفر.");
   if (type!=="driverPayment" && !vehicleId) return notify("اختر القلاب لتحميل المصروف عليه.");
   if (type==="driverPayment" && !driverId) return notify("اختر السائق لتسوية مستحقاته.");
-  const liters=type==="fuel" && $("fuelLiters").value ? Number($("fuelLiters").value) : null;
-  if (liters !== null && (!Number.isFinite(liters)||liters<=0)) return notify("أدخل كمية ديزل صحيحة.");
+  const liters=type==="fuel" ? Number($("fuelLiters").value) : null;
+  if (type==="fuel" && (!Number.isFinite(liters)||liters<=0)) return notify("أدخل كمية الديزل باللتر بصورة صحيحة.");
   const entry={id:makeId(),type,date:$("fleetEntryDate").value||todayISO(),vehicleId,driverId,currency:$("fleetCurrency").value,amountCents,liters,reference:$("fleetReference").value.trim(),notes:$("fleetNotes").value.trim(),createdAt:new Date().toISOString()};
   fleetEntries.unshift(entry);
   if (saveFleetState()) { $("fleetEntryForm").reset(); $("fleetEntryDate").value=todayISO(); updateFleetEntryFields(); notify("تم حفظ حركة الأسطول وتحديث الحساب."); }

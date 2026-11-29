@@ -11,6 +11,51 @@ let drivers = loadFleetArray("drivers");
 let fleetEntries = loadFleetArray("entries");
 let selectedAccountName = null;
 
+const INVENTORY_STORAGE_KEY = "matrah_erp_inventory_v1";
+let stockMovements = loadStockMovements();
+function loadStockMovements() {
+  try {
+    const value = JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(isValidStockMovement) : [];
+  } catch (error) { console.error("تعذر قراءة حركات المخزون", error); return []; }
+}
+function isValidStockMovement(m) {
+  return m && typeof m.id === "string" && m.type === "stock_in" &&
+    typeof m.item === "string" && m.item.trim() && typeof m.unit === "string" && m.unit.trim() &&
+    Number.isFinite(m.qty) && m.qty > 0 && typeof m.date === "string" &&
+    typeof m.note === "string";
+}
+function persistInventory() {
+  try { localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(stockMovements)); return true; }
+  catch (error) { notify("تعذر حفظ المخزون على هذا الجهاز."); console.error(error); return false; }
+}
+function inventoryKey(item, unit) { return item + "\\u0000" + unit; }
+function calculateInventory() {
+  const balances = new Map();
+  const add = (item, unit, qty) => {
+    const key = inventoryKey(item, unit);
+    const old = balances.get(key) || { item, unit, qty: 0 };
+    old.qty += qty; balances.set(key, old);
+  };
+  stockMovements.forEach(m => add(m.item, m.unit, m.qty));
+  records.filter(r => r.type === "dispatch" && r.item && r.unit && Number.isFinite(Number(r.qty)))
+    .forEach(r => add(r.item, r.unit, -Number(r.qty)));
+  return [...balances.values()].sort((a,b)=>a.item.localeCompare(b.item,"ar") || a.unit.localeCompare(b.unit,"ar"));
+}
+function availableStock(item, unit) {
+  return calculateInventory().find(x => x.item === item && x.unit === unit)?.qty || 0;
+}
+function renderInventory() {
+  const balances = calculateInventory();
+  $("inventoryList").innerHTML = balances.length ? balances.map(x =>
+    '<article class="stock-balance"><div><strong>'+escapeHTML(x.item)+'</strong><small>الوحدة: '+escapeHTML(x.unit)+'</small></div><strong class="stock-qty '+(x.qty < 0 ? "low" : "")+'">'+escapeHTML(String(Number(x.qty.toFixed(3))))+' '+escapeHTML(x.unit)+'</strong></article>'
+  ).join("") : '<p class="empty">لا توجد حركات مخزون بعد. سجّل رصيداً افتتاحياً من نموذج التوريد.</p>';
+  $("stockHistoryBody").innerHTML = stockMovements.length ? stockMovements.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(m =>
+    '<tr><td>'+escapeHTML(m.date)+'</td><td>'+escapeHTML(m.item)+'</td><td>'+escapeHTML(m.unit)+'</td><td class="amount-positive">+'+escapeHTML(String(m.qty))+'</td><td>'+escapeHTML(m.note || "—")+'</td><td><button class="delete-btn" type="button" data-stock-delete="'+escapeHTML(m.id)+'">حذف</button></td></tr>'
+  ).join("") : '<tr><td colspan="6" class="empty">لا توجد توريدات مسجلة.</td></tr>';
+}
+
+
 function loadRecords() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -245,7 +290,7 @@ function renderHistory() {
   }).join("") : '<tr><td colspan="7" class="empty">لا توجد حركات مسجلة.</td></tr>';
 }
 function renderAll() {
-  renderSummary(); renderCustomerOptions(); renderBalances(); renderStatement(); renderHistory();
+  renderSummary(); renderCustomerOptions(); renderBalances(); renderStatement(); renderHistory(); renderInventory();
   renderFleetSelectors(); renderFleetViews(); updateFleetEntryFields();
   $("todayText").textContent = new Intl.DateTimeFormat("ar-YE",{dateStyle:"full"}).format(new Date());
 }
@@ -435,7 +480,7 @@ $("dispatchForm").addEventListener("submit", e => {
   e.preventDefault();
   const customer = $("customerName").value.trim();
   const amountCents = dispatchAmount();
-  if (!customer || amountCents === null) return notify("أدخل اسم العميل والكمية والأسعار بصورة صحيحة.");
+  if (!customer || amountCents === null) return notify("أدخل اسم العميل والكمية والأسعار بصورة صحيحة.");\n  const item = $("itemType").value, unit = $("unitType").value, qty = Number($("qty").value);\n  const available = availableStock(item, unit);\n  if (available + 1e-9 < qty) return notify("الرصيد غير كافٍ: المتاح " + available + " " + unit + ". سجّل التوريد أولاً.");
   const record = {
     type:"dispatch", date:todayISO(), customer, site:$("siteLocation").value.trim(),
     currency:$("currency").value, amountCents, item:$("itemType").value,
@@ -519,7 +564,7 @@ $("historyBody").addEventListener("click",e => {
   else records = previous;
 });
 $("exportBtn").addEventListener("click",() => {
-  const payload = { app:"Matrah ERP", version:2, exportedAt:new Date().toISOString(), records, vehicles, drivers, fleetEntries };
+  const payload = { app:"Matrah ERP", version:3, exportedAt:new Date().toISOString(), records, vehicles, drivers, fleetEntries, stockMovements };
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = "matrah-backup-" + todayISO() + ".json"; a.click();
@@ -532,9 +577,9 @@ $("importFile").addEventListener("change",async e => {
     const incoming = Array.isArray(payload) ? payload : payload.records;
     const incomingVehicles = Array.isArray(payload.vehicles) ? payload.vehicles : vehicles;
     const incomingDrivers = Array.isArray(payload.drivers) ? payload.drivers : drivers;
-    const incomingFleet = Array.isArray(payload.fleetEntries) ? payload.fleetEntries : fleetEntries;
+    const incomingFleet = Array.isArray(payload.fleetEntries) ? payload.fleetEntries : fleetEntries;\n    const incomingStock = Array.isArray(payload.stockMovements) ? payload.stockMovements : [];
     if (!Array.isArray(incoming) || !incoming.every(isValidRecord) ||
-        !incomingVehicles.every(validVehicle) || !incomingDrivers.every(validDriver) || !incomingFleet.every(validFleetEntry)) throw new Error("invalid backup");
+        !incomingVehicles.every(validVehicle) || !incomingDrivers.every(validDriver) || !incomingFleet.every(validFleetEntry) || !incomingStock.every(isValidStockMovement)) throw new Error("invalid backup");
     if (!confirm("ستستبدل الاستعادة الحركات والبيانات الرئيسية الحالية بالنسخة المختارة. هل تريد المتابعة؟")) return;
     const previous = {records,vehicles,drivers,fleetEntries};
     records=incoming; vehicles=incomingVehicles; drivers=incomingDrivers; fleetEntries=incomingFleet;

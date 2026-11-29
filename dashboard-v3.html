@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="نظام محلي لإدارة المطاريح والردود والعملاء والسندات">
+  <title>مطراح ERP | الإصدار المحدث</title>
+  <link rel="stylesheet" href="style.css?release=6988d5f">\n  <style>.main-tabs{display:grid!important;visibility:visible!important;opacity:1!important}.main-tab{display:flex!important;visibility:visible!important}.subtabs{display:flex!important;visibility:visible!important}</style>
+</head>
+<body>\n<div style="margin:10px auto;padding:10px 14px;max-width:1250px;border:2px solid #39d99a;border-radius:10px;background:#153b31;color:#d9fff1;text-align:center;font-weight:700">نسخة مطراح المحدثة — الإصدار 6988d5f</div>\n
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="الرئيسية">
+      <span class="brand-mark">م</span>
+      <span><strong>مطراح ERP</strong><small>إدارة الردود والحسابات</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="storageStatus" class="status-pill">التخزين المحلي</span>
+      <button id="exportBtn" class="btn btn-quiet" type="button">تصدير نسخة احتياطية</button>
+      <label class="btn btn-quiet file-label" for="importFile">استعادة نسخة</label>
+      <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json">
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div><p class="eyebrow">لوحة التشغيل</p><h1>إدارة المطراح</h1><p class="muted">واجهة تشغيل موحدة للردود والتحصيل والأرصدة والمخزون وإدارة الأسطول.</p></div>
+      <div class="today-card"><span>تاريخ اليوم</span><strong id="todayText">—</strong></div>
+    </section>
+
+    <section id="summaryCards" class="summary-grid" aria-label="ملخص العمليات"></section>
+
+    <nav class="main-tabs" aria-label="الأقسام الرئيسية">
+      <button class="main-tab active" data-main-tab="operations" type="button"><span class="main-tab-icon">↗</span><span><strong>العمليات والأرصدة</strong><small>الردود والتحصيل والأسطول</small></span></button>
+      <button class="main-tab" data-main-tab="records" type="button"><span class="main-tab-icon">▤</span><span><strong>سجل الحركات والتقارير</strong><small>مراجعة العمليات السابقة</small></span></button>
+      <button class="main-tab" data-main-tab="inventory" type="button"><span class="main-tab-icon">▦</span><span><strong>المخزون والتوريد</strong><small>الكميات والتوريدات</small></span></button>
+    </nav>
+    <div class="subtabs" data-subtabs="operations" aria-label="قائمة العمليات">
+      <button class="tab active" data-group="operations" data-tab="dispatch" type="button">تسجيل رد</button>
+      <button class="tab" data-group="operations" data-tab="receipts" type="button">سند قبض</button>
+      <button class="tab" data-group="operations" data-tab="payments" type="button">سند صرف</button>
+      <button class="tab" data-group="operations" data-tab="accounts" type="button">حسابات العملاء</button>
+      <button class="tab" data-group="operations" data-tab="vehicles" type="button">القلابات</button>
+      <button class="tab" data-group="operations" data-tab="drivers" type="button">السائقون</button>
+      <button class="tab" data-group="operations" data-tab="fleet" type="button">الديزل والمصاريف</button>
+    </div>
+    <div class="subtabs" data-subtabs="records" hidden aria-label="قائمة السجلات">
+      <button class="tab" data-group="records" data-tab="history" type="button">سجل العمليات والسندات</button>
+    </div>
+    <div class="subtabs" data-subtabs="inventory" hidden aria-label="قائمة المخزون">
+      <button class="tab" data-group="inventory" data-tab="inventory" type="button">المخزون والتوريد</button>
+    </div>
+
+    <section id="panel-dispatch" class="panel active">
+      <div class="panel-heading"><div><p class="eyebrow">عملية جديدة</p><h2>تسجيل رد / توريد</h2></div></div>
+      <form id="dispatchForm" class="form-grid">
+        <div class="field"><label for="customerName">اسم العميل / المقاول *</label><input id="customerName" required maxlength="100" autocomplete="off" placeholder="اسم العميل"></div>
+        <div class="field"><label for="siteLocation">الموقع / الحي</label><input id="siteLocation" maxlength="120" placeholder="موقع التسليم"></div>
+        <div class="field"><label for="itemType">الصنف</label><select id="itemType"><option>نيس</option><option>كري</option><option>بلك</option><option>رمل / دفان</option><option>إسمنت</option><option>حديد</option><option>مواد أخرى</option></select></div>
+        <div class="field"><label for="unitType">وحدة القياس / الحمولة</label><select id="unitType"><option>رد دينا</option><option>رد قلاب عادي</option><option>رد قلاب سكس</option><option>ألف بلكة</option><option>طن</option><option>كيس</option><option>حبة</option><option>متر مكعب</option></select></div>
+        <div class="field"><label for="deliveryMode">نوع التسليم</label><select id="deliveryMode"><option value="مطراح">مطراح (استلام من المطراح)</option><option value="واصل">واصل موقع العميل</option></select></div>
+        <div class="field"><label for="currency">العملة</label><select id="currency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="qty">الكمية *</label><input id="qty" type="number" min="0.001" step="0.001" value="1" required></div>
+        <div class="field"><label for="unitPrice">سعر الوحدة *</label><input id="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+        <div class="field" id="deliveryFeeWrap"><label for="deliveryFee">أجرة النقل</label><input id="deliveryFee" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="vehicleInfo">القلاب / الدينا والسائق</label><input id="vehicleInfo" maxlength="120" placeholder="رقم السيارة - اسم السائق"></div>
+        <div class="field"><label for="dispatchVehicle">ربط بالقلاب</label><select id="dispatchVehicle"><option value="">بدون ربط</option></select></div>
+        <div class="field"><label for="dispatchDriver">السائق</label><select id="dispatchDriver"><option value="">بدون ربط</option></select></div>
+        <div class="field"><label for="driverWage">مستحق السائق عن الرد</label><input id="driverWage" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="dispatchNotes">ملاحظات</label><input id="dispatchNotes" maxlength="250" placeholder="اختياري"></div>
+        <div class="total-strip"><span>إجمالي العملية</span><strong id="dispatchTotal">0</strong></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ الرد وترحيله</button></div>
+      </form>
+    </section>
+
+    <section id="panel-inventory" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">حركة الأصناف</p><h2>مخزون المطراح والتوريد</h2><p class="muted">الرصيد محسوب لكل صنف ووحدة قياس، ويُخصم عند تسجيل الرد.</p></div></div>
+      <form id="stockForm" class="form-grid">
+        <div class="field"><label for="stockItem">الصنف *</label><select id="stockItem" required><option>نيس</option><option>كري</option><option>بلك</option><option>رمل / دفان</option><option>إسمنت</option><option>حديد</option><option>مواد أخرى</option></select></div>
+        <div class="field"><label for="stockUnit">وحدة القياس *</label><select id="stockUnit" required><option>رد دينا</option><option>رد قلاب عادي</option><option>رد قلاب سكس</option><option>ألف بلكة</option><option>طن</option><option>كيس</option><option>حبة</option><option>متر مكعب</option></select></div>
+        <div class="field"><label for="stockQty">الكمية الموردة *</label><input id="stockQty" type="number" min="0.001" step="0.001" required placeholder="مثال: 2"></div>
+        <div class="field"><label for="stockDate">تاريخ التوريد</label><input id="stockDate" type="date" required></div>
+        <div class="field full"><label for="stockNote">مصدر التوريد / ملاحظة</label><input id="stockNote" maxlength="250" placeholder="مثال: رد قلاب سكس من الكسارة أو ألف بلكة من المصنع"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">إضافة للمخزون</button></div>
+      </form>
+      <h3 class="subheading">الرصيد المتاح</h3><div id="inventoryList" class="fleet-list"></div>
+      <h3 class="subheading">سجل التوريدات</h3>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>المصدر / البيان</th><th>إجراء</th></tr></thead><tbody id="stockHistoryBody"></tbody></table></div>
+    </section>
+    <section id="panel-receipts" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">تحصيل من عميل</p><h2>سند قبض</h2></div></div>
+      <form id="receiptForm" class="form-grid">
+        <div class="field"><label for="receiptCustomer">اسم العميل *</label><input id="receiptCustomer" list="customerOptions" required maxlength="100" placeholder="اختر أو اكتب اسم العميل"></div>
+        <div class="field"><label for="receiptDate">التاريخ</label><input id="receiptDate" type="date" required></div>
+        <div class="field"><label for="receiptCurrency">العملة</label><select id="receiptCurrency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="receiptAmount">المبلغ المقبوض *</label><input id="receiptAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="receiptMethod">طريقة القبض</label><select id="receiptMethod"><option>نقداً</option><option>تحويل</option><option>محفظة</option><option>شيك</option></select></div>
+        <div class="field"><label for="receiptReference">رقم مرجعي / تفاصيل</label><input id="receiptReference" maxlength="120" placeholder="اختياري"></div>
+        <div class="field full"><label for="receiptNotes">البيان</label><input id="receiptNotes" maxlength="250" placeholder="سبب القبض أو ملاحظات"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ سند القبض</button></div>
+      </form>
+    </section>
+
+    <section id="panel-payments" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">مبلغ مدفوع للعميل</p><h2>سند صرف</h2></div></div>
+      <form id="paymentForm" class="form-grid">
+        <div class="field"><label for="paymentCustomer">اسم العميل *</label><input id="paymentCustomer" list="customerOptions" required maxlength="100" placeholder="اختر أو اكتب اسم العميل"></div>
+        <div class="field"><label for="paymentDate">التاريخ</label><input id="paymentDate" type="date" required></div>
+        <div class="field"><label for="paymentCurrency">العملة</label><select id="paymentCurrency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="paymentAmount">المبلغ المصروف *</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="paymentMethod">طريقة الصرف</label><select id="paymentMethod"><option>نقداً</option><option>تحويل</option><option>محفظة</option><option>شيك</option></select></div>
+        <div class="field"><label for="paymentReference">رقم مرجعي / تفاصيل</label><input id="paymentReference" maxlength="120" placeholder="اختياري"></div>
+        <div class="field full"><label for="paymentNotes">البيان</label><input id="paymentNotes" maxlength="250" placeholder="سبب الصرف أو ملاحظات"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ سند الصرف</button></div>
+      </form>
+    </section>
+
+    <section id="panel-accounts" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">الموقف المالي</p><h2>حسابات العملاء</h2></div><input id="accountSearch" class="search" type="search" placeholder="ابحث عن عميل"></div>
+      <datalist id="customerOptions"></datalist>
+      <div id="balancesList" class="accounts-list"></div>
+      <section id="statementCard" class="statement-card" hidden aria-live="polite">
+        <div class="statement-heading">
+          <div><p class="eyebrow">كشف تفصيلي</p><h3 id="statementTitle">كشف حساب</h3></div>
+          <div class="statement-actions">
+            <button id="copyStatementBtn" class="btn btn-quiet" type="button">نسخ الكشف</button>
+            <button id="whatsappStatementBtn" class="btn btn-primary" type="button">مشاركة واتساب</button>
+            <button id="closeStatementBtn" class="btn btn-quiet" type="button">إغلاق</button>
+          </div>
+        </div>
+        <div id="statementSummary" class="currency-balances"></div>
+        <div class="table-wrap statement-table-wrap">
+          <table><thead><tr><th>التاريخ</th><th>الحركة</th><th>التفاصيل</th><th>المبلغ</th><th>الرصيد بعد الحركة</th></tr></thead>
+          <tbody id="statementBody"></tbody></table>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-history" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">كل الحركات</p><h2>سجل العمليات والسندات</h2></div><input id="historySearch" class="search" type="search" placeholder="ابحث بالعميل أو البيان أو الرقم"></div>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>العميل</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+    </section>
+    <section id="panel-vehicles" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">سجل الأسطول</p><h2>إدارة القلابات والدينات</h2></div></div>
+      <form id="vehicleForm" class="form-grid">
+        <div class="field"><label for="vehicleName">اسم / رقم القلاب *</label><input id="vehicleName" required maxlength="100" placeholder="قلاب 1234"></div>
+        <div class="field"><label for="vehicleType">نوع المركبة</label><select id="vehicleType"><option>قلاب عادي</option><option>قلاب سكس</option><option>دينا</option><option>شاحنة</option><option>أخرى</option></select></div>
+        <div class="field"><label for="vehiclePlate">رقم اللوحة</label><input id="vehiclePlate" maxlength="40" placeholder="رقم اللوحة"></div>
+        <div class="field"><label for="vehicleOwner">المالك</label><input id="vehicleOwner" maxlength="100" placeholder="اسم المالك أو المؤسسة"></div>
+        <div class="field"><label for="vehicleNotes">ملاحظات</label><input id="vehicleNotes" maxlength="200"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">إضافة القلاب</button></div>
+      </form>
+      <div id="vehiclesList" class="fleet-list"></div>
+    </section>
+
+    <section id="panel-drivers" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">ملفات العاملين</p><h2>إدارة السائقين</h2></div></div>
+      <form id="driverForm" class="form-grid">
+        <div class="field"><label for="driverName">اسم السائق *</label><input id="driverName" required maxlength="100" placeholder="اسم السائق"></div>
+        <div class="field"><label for="driverPhone">رقم الهاتف</label><input id="driverPhone" inputmode="tel" maxlength="30" placeholder="رقم التواصل"></div>
+        <div class="field"><label for="driverDefaultVehicle">القلاب المعتاد</label><select id="driverDefaultVehicle"><option value="">غير محدد</option></select></div>
+        <div class="field"><label for="driverNotes">ملاحظات</label><input id="driverNotes" maxlength="200"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">إضافة السائق</button></div>
+      </form>
+      <div id="driversList" class="fleet-list"></div>
+    </section>
+
+    <section id="panel-fleet" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">مصروفات التشغيل والتسوية</p><h2>الديزل والصيانة ومصروفات المطراح وصرف مستحقات السائقين</h2></div></div>
+      <form id="fleetEntryForm" class="form-grid">
+        <div class="field"><label for="fleetEntryType">نوع الحركة</label><select id="fleetEntryType"><option value="fuel">شراء ديزل</option><option value="maintenance">صيانة قلاب</option><option value="matrahExpense">مصروف عام للمطراح</option><option value="driverPayment">صرف مستحق سائق</option></select></div>
+        <div class="field"><label for="fleetEntryDate">التاريخ</label><input id="fleetEntryDate" type="date" required></div>
+        <div class="field" id="fleetVehicleWrap"><label for="fleetVehicle">القلاب</label><select id="fleetVehicle"><option value="">اختر القلاب</option></select></div>
+        <div class="field" id="fleetDriverWrap" hidden><label for="fleetDriver">السائق</label><select id="fleetDriver"><option value="">اختر السائق</option></select></div>
+        <div class="field"><label for="fleetCurrency">العملة</label><select id="fleetCurrency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="fleetAmount">المبلغ *</label><input id="fleetAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field" id="fuelLitersWrap"><label for="fuelLiters">كمية الديزل (لتر)</label><input id="fuelLiters" type="number" min="0.01" step="0.01" placeholder="اختياري"></div>
+        <div class="field"><label for="fleetReference">رقم فاتورة / مرجع</label><input id="fleetReference" maxlength="100"></div>
+        <div class="field full"><label for="fleetNotes">البيان / ملاحظات</label><input id="fleetNotes" maxlength="250"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ الحركة</button></div>
+      </form>
+      <div class="fleet-summary-grid" id="fleetSummary"></div>
+      <h3 class="subheading">كشف حساب القلابات</h3><div id="vehicleAccounts" class="fleet-list"></div>
+      <h3 class="subheading">مستحقات السائقين</h3><div id="driverAccounts" class="fleet-list"></div>
+      <h3 class="subheading">سجل مصروفات الأسطول</h3>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>القلاب / السائق</th><th>الكمية</th><th>المبلغ</th><th>البيان</th><th>إجراء</th></tr></thead><tbody id="fleetHistoryBody"></tbody></table></div>
+    </section>
+
+    <p class="privacy-note">البيانات محفوظة على هذا الجهاز والمتصفح فقط. صدّر نسخة احتياطية بانتظام؛ مسح بيانات المتصفح قد يؤدي إلى فقدانها.</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?release=6988d5f"></script>
+</body>
+</html>

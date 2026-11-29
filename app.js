@@ -50,7 +50,7 @@ function validDriver(d) {
     typeof d.phone === "string" && typeof d.defaultVehicleId === "string";
 }
 function validFleetEntry(e) {
-  return e && typeof e.id === "string" && ["fuel", "maintenance", "driverPayment"].includes(e.type) &&
+  return e && typeof e.id === "string" && ["fuel", "maintenance", "driverPayment", "matrahExpense"].includes(e.type) &&
     typeof e.date === "string" && typeof e.currency === "string" && Object.hasOwn(CURRENCIES,e.currency) &&
     Number.isSafeInteger(e.amountCents) && e.amountCents > 0 &&
     typeof e.vehicleId === "string" && typeof e.driverId === "string";
@@ -252,11 +252,13 @@ function renderFleetViews() {
     '</small></div><p>' + escapeHTML(d.notes || "—") + '</p></article>'
   ).join("") : '<p class="empty">لم تتم إضافة سائقين بعد.</p>';
   const {vehicleStats,driverStats} = fleetTotals();
+  const matrahExpenses = {};
+  fleetEntries.filter(e=>e.type==="matrahExpense").forEach(e=>addMoney(matrahExpenses,e.currency,e.amountCents));
   const revenue={}, costs={}, earned={}, paid={};
   vehicleStats.forEach(s => { Object.entries(s.revenue).forEach(([c,n])=>addMoney(revenue,c,n)); Object.entries(s.costs).forEach(([c,n])=>addMoney(costs,c,n)); });
   driverStats.forEach(s => { Object.entries(s.earned).forEach(([c,n])=>addMoney(earned,c,n)); Object.entries(s.paid).forEach(([c,n])=>addMoney(paid,c,n)); });
   const currencies = new Set([...Object.keys(revenue),...Object.keys(costs)]);
-  const fleetCards = [...currencies].sort().map(c =>
+  const fleetCards = [...new Set([...currencies,...Object.keys(matrahExpenses)])].sort().map(c =>
     '<article class="stat"><span>صافي النقل · '+CURRENCIES[c]+'</span><strong>'+escapeHTML(formatMoney((revenue[c]||0)-(costs[c]||0),c))+'</strong><small>إيراد '+escapeHTML(formatMoney(revenue[c]||0,c))+' · مصروف '+escapeHTML(formatMoney(costs[c]||0,c))+'</small></article>'
   );
   $("fleetSummary").innerHTML = fleetCards.join("") || '<p class="empty">ستظهر مؤشرات التشغيل بعد تسجيل الردود والمصروفات.</p>';
@@ -266,17 +268,18 @@ function renderFleetViews() {
   $("driverAccounts").innerHTML = driverStats.length ? driverStats.map(s =>
     '<article class="fleet-card"><div><strong>'+escapeHTML(s.driver.name)+'</strong><small>المستحق = أجور الردود − ما تم صرفه</small></div><div class="currency-balances">'+balanceChips(s.earned,s.paid)+'</div></article>'
   ).join("") : '<p class="empty">لا يوجد سائقون مسجلون.</p>';
-  const labels = {fuel:"ديزل",maintenance:"صيانة / مصروف",driverPayment:"صرف سائق"};
+  const labels = {fuel:"ديزل",maintenance:"صيانة قلاب",driverPayment:"صرف سائق",matrahExpense:"مصروف مطراح"};
   $("fleetHistoryBody").innerHTML = fleetEntries.length ? fleetEntries.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e => {
-    const related = [e.vehicleId && fleetName(vehicles,e.vehicleId),e.driverId && fleetName(drivers,e.driverId)].filter(Boolean).join(" / ") || "—";
+    const related = [e.vehicleId && fleetName(vehicles,e.vehicleId),e.driverId && fleetName(drivers,e.driverId)].filter(Boolean).join(" / ") || (e.type === "matrahExpense" ? "المطراح" : "—");
     return '<tr><td>'+escapeHTML(e.date)+'</td><td>'+labels[e.type]+'</td><td>'+escapeHTML(related)+'</td><td>'+escapeHTML(e.liters ? e.liters+" لتر" : "—")+'</td><td>'+escapeHTML(formatMoney(e.amountCents,e.currency))+'</td><td>'+escapeHTML([e.reference,e.notes].filter(Boolean).join(" · ")||"—")+'</td><td><button class="delete-btn" type="button" data-fleet-delete="'+escapeHTML(e.id)+'">حذف</button></td></tr>';
   }).join("") : '<tr><td colspan="7" class="empty">لا توجد مصروفات أو تسويات.</td></tr>';
 }
 function updateFleetEntryFields() {
   const type = $("fleetEntryType").value;
   const isDriverPayment = type === "driverPayment";
+  const needsVehicle = ["fuel", "maintenance"].includes(type);
   $("fleetDriverWrap").hidden = !isDriverPayment;
-  $("fleetVehicleWrap").hidden = isDriverPayment;
+  $("fleetVehicleWrap").hidden = !needsVehicle;
   $("fuelLitersWrap").hidden = type !== "fuel";
   $("fuelLiters").required = type === "fuel";
 }
@@ -301,8 +304,15 @@ function setDeliveryFields() {
 }
 function resetForm(formId) {
   $(formId).reset();
-  if (formId === "dispatchForm") { $("qty").value = "1"; $("deliveryFee").value = "0"; setDeliveryFields(); }
-  if (formId === "receiptForm") 
+  if (formId === "dispatchForm") {
+    $("qty").value = "1";
+    $("deliveryFee").value = "0";
+    setDeliveryFields();
+  }
+  if (formId === "receiptForm") $("receiptDate").value = todayISO();
+  if (formId === "paymentForm") $("paymentDate").value = todayISO();
+}
+
 $("vehicleForm").addEventListener("submit",e => {
   e.preventDefault();
   const name = $("vehicleName").value.trim();
@@ -323,16 +333,18 @@ $("fleetEntryType").addEventListener("change",updateFleetEntryFields);
 $("fleetEntryForm").addEventListener("submit",e => {
   e.preventDefault();
   const type=$("fleetEntryType").value, amountCents=moneyToCents($("fleetAmount").value);
-  const vehicleId=type==="driverPayment" ? "" : $("fleetVehicle").value;
+  const needsVehicle = ["fuel","maintenance"].includes(type);
+  const vehicleId=needsVehicle ? $("fleetVehicle").value : "";
   const driverId=type==="driverPayment" ? $("fleetDriver").value : "";
   if (!amountCents || amountCents<=0) return notify("أدخل مبلغاً أكبر من صفر.");
-  if (type!=="driverPayment" && !vehicleId) return notify("اختر القلاب لتحميل المصروف عليه.");
+  if (needsVehicle && !vehicleId) return notify("اختر القلاب لتحميل المصروف عليه.");
   if (type==="driverPayment" && !driverId) return notify("اختر السائق لتسوية مستحقاته.");
+  if (type==="matrahExpense" && !$("fleetNotes").value.trim()) return notify("اكتب بيان مصروف المطراح.");
   const liters=type==="fuel" ? Number($("fuelLiters").value) : null;
   if (type==="fuel" && (!Number.isFinite(liters)||liters<=0)) return notify("أدخل كمية الديزل باللتر بصورة صحيحة.");
   const entry={id:makeId(),type,date:$("fleetEntryDate").value||todayISO(),vehicleId,driverId,currency:$("fleetCurrency").value,amountCents,liters,reference:$("fleetReference").value.trim(),notes:$("fleetNotes").value.trim(),createdAt:new Date().toISOString()};
   fleetEntries.unshift(entry);
-  if (saveFleetState()) { $("fleetEntryForm").reset(); $("fleetEntryDate").value=todayISO(); updateFleetEntryFields(); notify("تم حفظ حركة الأسطول وتحديث الحساب."); }
+  if (saveFleetState()) { $("fleetEntryForm").reset(); $("fleetEntryDate").value=todayISO(); updateFleetEntryFields(); notify("تم حفظ الحركة وتحديث الحساب."); }
   else fleetEntries.shift();
 });
 $("fleetHistoryBody").addEventListener("click",e=>{
@@ -356,11 +368,9 @@ $("dispatchDriver").addEventListener("change",()=>{
     $("vehicleInfo").value=[v?.name,d.name].filter(Boolean).join(" · ");
   }
 });
-
 $("fleetEntryDate").value = todayISO();
 $("receiptDate").value = todayISO();
-  if (formId === "paymentForm") $("paymentDate").value = todayISO();
-}
+$("paymentDate").value = todayISO();
 
 $("dispatchForm").addEventListener("submit", e => {
   e.preventDefault();

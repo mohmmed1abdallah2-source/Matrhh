@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="نظام محلي لإدارة المطاريح والردود والعملاء والسندات">
+  <title>مطراح ERP | إدارة المطاريح</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="الرئيسية">
+      <span class="brand-mark">م</span>
+      <span><strong>مطراح ERP</strong><small>إدارة الردود والحسابات</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="storageStatus" class="status-pill">التخزين المحلي</span>
+      <button id="exportBtn" class="btn btn-quiet" type="button">تصدير نسخة احتياطية</button>
+      <label class="btn btn-quiet file-label" for="importFile">استعادة نسخة</label>
+      <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json">
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div><p class="eyebrow">لوحة التشغيل</p><h1>إدارة المطراح</h1><p class="muted">سجل الردود، تابع التحصيل، واعرف رصيد كل عميل بكل عملة.</p></div>
+      <div class="today-card"><span>تاريخ اليوم</span><strong id="todayText">—</strong></div>
+    </section>
+
+    <section id="summaryCards" class="summary-grid" aria-label="ملخص العمليات"></section>
+
+    <nav class="tabs" aria-label="أقسام النظام">
+      <button class="tab active" data-tab="dispatch" type="button">تسجيل رد</button>
+      <button class="tab" data-tab="receipts" type="button">سند قبض</button>
+      <button class="tab" data-tab="payments" type="button">سند صرف</button>
+      <button class="tab" data-tab="accounts" type="button">حسابات العملاء</button>
+      <button class="tab" data-tab="history" type="button">سجل الحركة</button>
+    </nav>
+
+    <section id="panel-dispatch" class="panel active">
+      <div class="panel-heading"><div><p class="eyebrow">عملية جديدة</p><h2>تسجيل رد / توريد</h2></div></div>
+      <form id="dispatchForm" class="form-grid">
+        <div class="field"><label for="customerName">اسم العميل / المقاول *</label><input id="customerName" required maxlength="100" autocomplete="off" placeholder="اسم العميل"></div>
+        <div class="field"><label for="siteLocation">الموقع / الحي</label><input id="siteLocation" maxlength="120" placeholder="موقع التسليم"></div>
+        <div class="field"><label for="itemType">الصنف</label><select id="itemType"><option>نيس</option><option>كري</option><option>بلك</option><option>رمل / دفان</option><option>إسمنت</option><option>حديد</option><option>مواد أخرى</option></select></div>
+        <div class="field"><label for="unitType">وحدة القياس / الحمولة</label><select id="unitType"><option>رد دينا</option><option>رد قلاب عادي</option><option>رد قلاب سكس</option><option>ألف بلكة</option><option>طن</option><option>كيس</option><option>حبة</option><option>متر مكعب</option></select></div>
+        <div class="field"><label for="deliveryMode">نوع التسليم</label><select id="deliveryMode"><option value="مطراح">مطراح (استلام من المطراح)</option><option value="واصل">واصل موقع العميل</option></select></div>
+        <div class="field"><label for="currency">العملة</label><select id="currency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="qty">الكمية *</label><input id="qty" type="number" min="0.001" step="0.001" value="1" required></div>
+        <div class="field"><label for="unitPrice">سعر الوحدة *</label><input id="unitPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+        <div class="field" id="deliveryFeeWrap"><label for="deliveryFee">أجرة النقل</label><input id="deliveryFee" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="vehicleInfo">القلاب / الدينا والسائق</label><input id="vehicleInfo" maxlength="120" placeholder="رقم السيارة - اسم السائق"></div>
+        <div class="field"><label for="dispatchNotes">ملاحظات</label><input id="dispatchNotes" maxlength="250" placeholder="اختياري"></div>
+        <div class="total-strip"><span>إجمالي العملية</span><strong id="dispatchTotal">0</strong></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ الرد وترحيله</button></div>
+      </form>
+    </section>
+
+    <section id="panel-receipts" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">تحصيل من عميل</p><h2>سند قبض</h2></div></div>
+      <form id="receiptForm" class="form-grid">
+        <div class="field"><label for="receiptCustomer">اسم العميل *</label><input id="receiptCustomer" list="customerOptions" required maxlength="100" placeholder="اختر أو اكتب اسم العميل"></div>
+        <div class="field"><label for="receiptDate">التاريخ</label><input id="receiptDate" type="date" required></div>
+        <div class="field"><label for="receiptCurrency">العملة</label><select id="receiptCurrency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="receiptAmount">المبلغ المقبوض *</label><input id="receiptAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="receiptMethod">طريقة القبض</label><select id="receiptMethod"><option>نقداً</option><option>تحويل</option><option>محفظة</option><option>شيك</option></select></div>
+        <div class="field"><label for="receiptReference">رقم مرجعي / تفاصيل</label><input id="receiptReference" maxlength="120" placeholder="اختياري"></div>
+        <div class="field full"><label for="receiptNotes">البيان</label><input id="receiptNotes" maxlength="250" placeholder="سبب القبض أو ملاحظات"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ سند القبض</button></div>
+      </form>
+    </section>
+
+    <section id="panel-payments" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">مبلغ مدفوع للعميل</p><h2>سند صرف</h2></div></div>
+      <form id="paymentForm" class="form-grid">
+        <div class="field"><label for="paymentCustomer">اسم العميل *</label><input id="paymentCustomer" list="customerOptions" required maxlength="100" placeholder="اختر أو اكتب اسم العميل"></div>
+        <div class="field"><label for="paymentDate">التاريخ</label><input id="paymentDate" type="date" required></div>
+        <div class="field"><label for="paymentCurrency">العملة</label><select id="paymentCurrency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select></div>
+        <div class="field"><label for="paymentAmount">المبلغ المصروف *</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="paymentMethod">طريقة الصرف</label><select id="paymentMethod"><option>نقداً</option><option>تحويل</option><option>محفظة</option><option>شيك</option></select></div>
+        <div class="field"><label for="paymentReference">رقم مرجعي / تفاصيل</label><input id="paymentReference" maxlength="120" placeholder="اختياري"></div>
+        <div class="field full"><label for="paymentNotes">البيان</label><input id="paymentNotes" maxlength="250" placeholder="سبب الصرف أو ملاحظات"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ سند الصرف</button></div>
+      </form>
+    </section>
+
+    <section id="panel-accounts" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">الموقف المالي</p><h2>حسابات العملاء</h2></div><input id="accountSearch" class="search" type="search" placeholder="ابحث عن عميل"></div>
+      <datalist id="customerOptions"></datalist>
+      <div id="balancesList" class="accounts-list"></div>
+    </section>
+
+    <section id="panel-history" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">كل الحركات</p><h2>سجل العمليات والسندات</h2></div><input id="historySearch" class="search" type="search" placeholder="ابحث بالعميل أو البيان أو الرقم"></div>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>العميل</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+    </section>
+    <p class="privacy-note">البيانات محفوظة على هذا الجهاز والمتصفح فقط. صدّر نسخة احتياطية بانتظام؛ مسح بيانات المتصفح قد يؤدي إلى فقدانها.</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -15,3 +15,10 @@ button,input,select{font:inherit}.topbar{display:flex;align-items:center;justify
 @media print{.topbar,.tabs,.form-actions,.delete-btn,.privacy-note{display:none!important}body{background:#fff;color:#111}.page{width:100%;margin:0}.panel{display:block!important;background:#fff;color:#111;border:0}.panel:not(#panel-accounts){display:none!important}.account-card,.stat{background:#fff;color:#111;border:1px solid #ccc}.muted,.eyebrow,small{color:#444!important}}
 
 .fleet-list{display:grid;gap:10px;margin-top:18px}.fleet-card{padding:14px;border:1px solid var(--line);border-radius:11px;background:#0f1a2a}.fleet-card strong,.fleet-card small{display:block}.fleet-card small{color:var(--muted);margin-top:3px}.fleet-card p{color:var(--muted);font-size:12px;margin:8px 0 0}.fleet-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:22px 0}.fleet-summary-grid .stat small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.subheading{font-size:15px;margin:24px 0 10px;color:#c8d9eb}[hidden]{display:none!important}
+
+.statement-card{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.statement-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.statement-heading h3{margin:0;font-size:18px}.statement-actions,.account-actions{display:flex;gap:8px;flex-wrap:wrap}
+.account-actions{margin-top:12px}.statement-table-wrap{margin-top:14px;max-height:380px;overflow:auto}
+.statement-table-wrap table{min-width:650px}.statement-table-wrap td{vertical-align:top}
+@media(max-width:700px){.statement-heading{align-items:flex-start;flex-direction:column}.statement-actions{width:100%}.statement-actions .btn{flex:1}}

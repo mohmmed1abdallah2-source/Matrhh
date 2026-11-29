@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "matrah-erp-shell-v3";
+const CACHE_NAME = "matrah-erp-shell-v4";
 const APP_CACHE_PREFIX = "matrah-erp-";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?release=20261129b",
-  "./app.js?release=20261129b",
+  "./style.css?release=20261129c",
+  "./app.js?release=20261129c",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"

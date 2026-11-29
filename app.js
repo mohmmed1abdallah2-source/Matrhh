@@ -577,7 +577,8 @@ $("importFile").addEventListener("change",async e => {
     const incoming = Array.isArray(payload) ? payload : payload.records;
     const incomingVehicles = Array.isArray(payload.vehicles) ? payload.vehicles : vehicles;
     const incomingDrivers = Array.isArray(payload.drivers) ? payload.drivers : drivers;
-    const incomingFleet = Array.isArray(payload.fleetEntries) ? payload.fleetEntries : fleetEntries;\n    const incomingStock = Array.isArray(payload.stockMovements) ? payload.stockMovements : [];
+    const incomingFleet = Array.isArray(payload.fleetEntries) ? payload.fleetEntries : fleetEntries;
+    const incomingStock = Array.isArray(payload.stockMovements) ? payload.stockMovements : [];
     if (!Array.isArray(incoming) || !incoming.every(isValidRecord) ||
         !incomingVehicles.every(validVehicle) || !incomingDrivers.every(validDriver) || !incomingFleet.every(validFleetEntry) || !incomingStock.every(isValidStockMovement)) throw new Error("invalid backup");
     if (!confirm("ستستبدل الاستعادة الحركات والبيانات الرئيسية الحالية بالنسخة المختارة. هل تريد المتابعة؟")) return;

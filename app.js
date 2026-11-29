@@ -9,6 +9,7 @@ let records = loadRecords();
 let vehicles = loadFleetArray("vehicles");
 let drivers = loadFleetArray("drivers");
 let fleetEntries = loadFleetArray("entries");
+let selectedAccountName = null;
 
 function loadRecords() {
   try {
@@ -166,8 +167,66 @@ function renderBalances() {
       return '<span class="balance-chip ' + cls + '">' + label + escapeHTML(formatMoney(Math.abs(balance),currency)) + '</span>';
     }).join("");
     return '<article class="account-card"><div class="account-head"><strong>' + escapeHTML(c.name) +
-      '</strong><small>' + escapeHTML(c.site || "بدون موقع محدد") + '</small></div><div class="currency-balances">' + chips + '</div></article>';
+      '</strong><small>' + escapeHTML(c.site || "بدون موقع محدد") + '</small></div><div class="currency-balances">' + chips +
+      '</div><div class="account-actions"><button class="btn btn-quiet" type="button" data-statement="' + escapeHTML(c.name) + '">عرض كشف الحساب</button></div></article>';
   }).join("") : '<p class="empty">لا توجد حسابات مطابقة.</p>';
+}
+
+function accountMovements(name) {
+  const ordered = records.filter(r => r.customer.trim() === name).slice().sort((a,b) =>
+    String(a.createdAt || a.date).localeCompare(String(b.createdAt || b.date)) || String(a.id).localeCompare(String(b.id)));
+  const running = {};
+  return ordered.map(record => {
+    const delta = record.type === "receipt" ? -record.amountCents : record.amountCents;
+    running[record.currency] = (running[record.currency] || 0) + delta;
+    return { record, balanceAfter: running[record.currency] };
+  });
+}
+function statementDescription(r) {
+  return r.type === "dispatch"
+    ? [r.item, r.qty + " " + r.unit, r.deliveryMode, r.vehicle, r.description].filter(Boolean).join(" · ")
+    : [r.description, r.method, r.reference].filter(Boolean).join(" · ");
+}
+function statementText(name) {
+  const customer = getBalances().find(c => c.name === name);
+  const rows = accountMovements(name);
+  const lines = ["كشف حساب: " + name];
+  if (customer?.site) lines.push("الموقع: " + customer.site);
+  lines.push("--------------------------------");
+  for (const {record:r,balanceAfter} of rows) {
+    const sign = r.type === "receipt" ? "−" : "+";
+    const state = balanceAfter > 0 ? "عليه" : balanceAfter < 0 ? "له" : "مسدد";
+    lines.push([r.date, TYPES[r.type] || r.type, statementDescription(r),
+      sign + " " + formatMoney(r.amountCents,r.currency),
+      "الرصيد " + state + ": " + formatMoney(Math.abs(balanceAfter),r.currency)].filter(Boolean).join(" | "));
+  }
+  lines.push("--------------------------------", "الرصيد النهائي:");
+  if (customer) Object.entries(customer.currencies).sort(([a],[b])=>a.localeCompare(b)).forEach(([currency,balance]) => {
+    lines.push((balance > 0 ? "عليه: " : balance < 0 ? "له: " : "مسدد: ") + formatMoney(Math.abs(balance),currency));
+  });
+  return lines.join("\n");
+}
+function renderStatement() {
+  const card = $("statementCard");
+  if (!selectedAccountName) { card.hidden = true; return; }
+  const customer = getBalances().find(c => c.name === selectedAccountName);
+  if (!customer) { selectedAccountName = null; card.hidden = true; return; }
+  card.hidden = false;
+  $("statementTitle").textContent = "كشف حساب: " + customer.name;
+  $("statementSummary").innerHTML = Object.entries(customer.currencies).map(([currency,balance]) => {
+    const cls = balance > 0 ? "debt" : balance < 0 ? "credit" : "zero";
+    const label = balance > 0 ? "عليه: " : balance < 0 ? "له: " : "مسدد: ";
+    return '<span class="balance-chip ' + cls + '">' + label + escapeHTML(formatMoney(Math.abs(balance),currency)) + '</span>';
+  }).join("") || '<span class="muted">لا توجد أرصدة</span>';
+  const rows = accountMovements(customer.name);
+  $("statementBody").innerHTML = rows.length ? rows.map(({record:r,balanceAfter}) => {
+    const sign = r.type === "receipt" ? "−" : "+";
+    const state = balanceAfter > 0 ? "عليه" : balanceAfter < 0 ? "له" : "مسدد";
+    return '<tr><td>' + escapeHTML(r.date) + '</td><td>' + escapeHTML(TYPES[r.type] || r.type) +
+      '</td><td>' + escapeHTML(statementDescription(r) || "—") + '</td><td>' + sign +
+      escapeHTML(formatMoney(r.amountCents,r.currency)) + '</td><td>' +
+      escapeHTML(state + ": " + formatMoney(Math.abs(balanceAfter),r.currency)) + '</td></tr>';
+  }).join("") : '<tr><td colspan="5" class="empty">لا توجد حركات مسجلة.</td></tr>';
 }
 function renderHistory() {
   const q = ($("historySearch").value || "").trim().toLocaleLowerCase();
@@ -186,7 +245,7 @@ function renderHistory() {
   }).join("") : '<tr><td colspan="7" class="empty">لا توجد حركات مسجلة.</td></tr>';
 }
 function renderAll() {
-  renderSummary(); renderCustomerOptions(); renderBalances(); renderHistory();
+  renderSummary(); renderCustomerOptions(); renderBalances(); renderStatement(); renderHistory();
   renderFleetSelectors(); renderFleetViews(); updateFleetEntryFields();
   $("todayText").textContent = new Intl.DateTimeFormat("ar-YE",{dateStyle:"full"}).format(new Date());
 }
@@ -418,6 +477,36 @@ document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", (
 ["qty","unitPrice","deliveryFee","currency","deliveryMode"].forEach(id => $(id).addEventListener("input",updateDispatchPreview));
 $("deliveryMode").addEventListener("change",setDeliveryFields);
 $("accountSearch").addEventListener("input",renderBalances);
+
+$("balancesList").addEventListener("click",e => {
+  const button = e.target.closest("[data-statement]");
+  if (!button) return;
+  selectedAccountName = button.dataset.statement;
+  renderStatement();
+  $("statementCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+$("closeStatementBtn").addEventListener("click",() => { selectedAccountName = null; renderStatement(); });
+$("copyStatementBtn").addEventListener("click",async () => {
+  if (!selectedAccountName) return;
+  const text = statementText(selectedAccountName);
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const area = document.createElement("textarea");
+      area.value = text; area.style.position = "fixed"; area.style.opacity = "0";
+      document.body.appendChild(area); area.select();
+      const copied = document.execCommand("copy"); area.remove();
+      if (!copied) throw new Error("clipboard unavailable");
+    }
+    notify("تم نسخ كشف الحساب.");
+  } catch (error) { notify("تعذر النسخ؛ تحقق من صلاحية الحافظة في المتصفح."); }
+});
+$("whatsappStatementBtn").addEventListener("click",() => {
+  if (!selectedAccountName) return;
+  const url = "https://wa.me/?text=" + encodeURIComponent(statementText(selectedAccountName));
+  window.open(url,"_blank","noopener,noreferrer");
+});
+
 $("historySearch").addEventListener("input",renderHistory);
 $("historyBody").addEventListener("click",e => {
   const button = e.target.closest("[data-delete]");

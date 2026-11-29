@@ -95,6 +95,21 @@
       <div class="panel-heading"><div><p class="eyebrow">الموقف المالي</p><h2>حسابات العملاء</h2></div><input id="accountSearch" class="search" type="search" placeholder="ابحث عن عميل"></div>
       <datalist id="customerOptions"></datalist>
       <div id="balancesList" class="accounts-list"></div>
+      <section id="statementCard" class="statement-card" hidden aria-live="polite">
+        <div class="statement-heading">
+          <div><p class="eyebrow">كشف تفصيلي</p><h3 id="statementTitle">كشف حساب</h3></div>
+          <div class="statement-actions">
+            <button id="copyStatementBtn" class="btn btn-quiet" type="button">نسخ الكشف</button>
+            <button id="whatsappStatementBtn" class="btn btn-primary" type="button">مشاركة واتساب</button>
+            <button id="closeStatementBtn" class="btn btn-quiet" type="button">إغلاق</button>
+          </div>
+        </div>
+        <div id="statementSummary" class="currency-balances"></div>
+        <div class="table-wrap statement-table-wrap">
+          <table><thead><tr><th>التاريخ</th><th>الحركة</th><th>التفاصيل</th><th>المبلغ</th><th>الرصيد بعد الحركة</th></tr></thead>
+          <tbody id="statementBody"></tbody></table>
+        </div>
+      </section>
     </section>
 
     <section id="panel-history" class="panel">

@@ -520,9 +520,27 @@ function bindVoucher(formId, type) {
 bindVoucher("receiptForm","receipt");
 bindVoucher("paymentForm","payment");
 
+function activateMainSection(group) {
+  document.querySelectorAll(".main-tab").forEach(button => {
+    const active = button.dataset.mainTab === group;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".subtabs").forEach(nav => {
+    nav.hidden = nav.dataset.subtabs !== group;
+  });
+}
+document.querySelectorAll(".main-tab").forEach(button => button.addEventListener("click", () => {
+  const group = button.dataset.mainTab;
+  activateMainSection(group);
+  const targetNav = document.querySelector('[data-subtabs="' + group + '"]');
+  const firstTab = targetNav?.querySelector(".tab");
+  if (firstTab) firstTab.click();
+}));
 document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active",t === tab));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active",p.id === "panel-" + tab.dataset.tab));
+  if (tab.dataset.group) activateMainSection(tab.dataset.group);
   if (tab.dataset.tab === "accounts") renderBalances();
 }));
 ["qty","unitPrice","deliveryFee","currency","deliveryMode"].forEach(id => $(id).addEventListener("input",updateDispatchPreview));

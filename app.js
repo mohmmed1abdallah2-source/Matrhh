@@ -362,10 +362,13 @@ function renderFleetViews() {
   vehicleStats.forEach(s => { Object.entries(s.revenue).forEach(([c,n])=>addMoney(revenue,c,n)); Object.entries(s.costs).forEach(([c,n])=>addMoney(costs,c,n)); });
   driverStats.forEach(s => { Object.entries(s.earned).forEach(([c,n])=>addMoney(earned,c,n)); Object.entries(s.paid).forEach(([c,n])=>addMoney(paid,c,n)); });
   const currencies = new Set([...Object.keys(revenue),...Object.keys(costs)]);
-  const fleetCards = [...new Set([...currencies,...Object.keys(matrahExpenses)])].sort().map(c =>
-    '<article class="stat"><span>صافي النقل · '+CURRENCIES[c]+'</span><strong>'+escapeHTML(formatMoney((revenue[c]||0)-(costs[c]||0),c))+'</strong><small>إيراد '+escapeHTML(formatMoney(revenue[c]||0,c))+' · مصروف '+escapeHTML(formatMoney(costs[c]||0,c))+'</small></article>'
+  const fleetCards = [...currencies].sort().map(c =>
+    '<article class="stat"><span>صافي النقل · '+CURRENCIES[c]+'</span><strong>'+escapeHTML(formatMoney((revenue[c]||0)-(costs[c]||0),c))+'</strong><small>إيراد '+escapeHTML(formatMoney(revenue[c]||0,c))+' · مصروف القلابات '+escapeHTML(formatMoney(costs[c]||0,c))+'</small></article>'
   );
-  $("fleetSummary").innerHTML = fleetCards.join("") || '<p class="empty">ستظهر مؤشرات التشغيل بعد تسجيل الردود والمصروفات.</p>';
+  const matrahExpenseCards = Object.keys(matrahExpenses).sort().map(c =>
+    '<article class="stat"><span>مصروفات المطراح العامة · '+CURRENCIES[c]+'</span><strong>'+escapeHTML(formatMoney(matrahExpenses[c],c))+'</strong><small>مصروفات غير مرتبطة بقلاب محدد</small></article>'
+  );
+  $("fleetSummary").innerHTML = [...fleetCards,...matrahExpenseCards].join("") || '<p class="empty">ستظهر مؤشرات التشغيل بعد تسجيل الردود والمصروفات.</p>';
   $("vehicleAccounts").innerHTML = vehicleStats.length ? vehicleStats.map(s =>
     '<article class="fleet-card"><div><strong>'+escapeHTML(s.vehicle.name)+'</strong><small>إيراد النقل</small></div><div class="currency-balances">'+balanceChips(s.revenue,s.costs)+'</div></article>'
   ).join("") : '<p class="empty">لا توجد مركبات مسجلة.</p>';

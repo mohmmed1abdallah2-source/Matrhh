@@ -581,14 +581,36 @@ $("importFile").addEventListener("change",async e => {
     if (!Array.isArray(incoming) || !incoming.every(isValidRecord) ||
         !incomingVehicles.every(validVehicle) || !incomingDrivers.every(validDriver) || !incomingFleet.every(validFleetEntry) || !incomingStock.every(isValidStockMovement)) throw new Error("invalid backup");
     if (!confirm("ستستبدل الاستعادة الحركات والبيانات الرئيسية الحالية بالنسخة المختارة. هل تريد المتابعة؟")) return;
-    const previous = {records,vehicles,drivers,fleetEntries};
-    records=incoming; vehicles=incomingVehicles; drivers=incomingDrivers; fleetEntries=incomingFleet;
-    if (persist() && persistFleet()) { renderAll(); notify("تمت استعادة نسخة النظام كاملة."); }
-    else { records=previous.records; vehicles=previous.vehicles; drivers=previous.drivers; fleetEntries=previous.fleetEntries; }
+    const previous = {records,vehicles,drivers,fleetEntries,stockMovements};
+    records=incoming; vehicles=incomingVehicles; drivers=incomingDrivers; fleetEntries=incomingFleet; stockMovements=incomingStock;
+    if (persist() && persistFleet() && persistInventory()) { renderAll(); notify("تمت استعادة نسخة النظام كاملة."); }
+    else { records=previous.records; vehicles=previous.vehicles; drivers=previous.drivers; fleetEntries=previous.fleetEntries; stockMovements=previous.stockMovements; persist(); persistFleet(); persistInventory(); }
   } catch (error) { notify("ملف النسخة الاحتياطية غير صالح."); }
   finally { e.target.value = ""; }
 });
 
+
+$("stockDate").value = todayISO();
+$("stockForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const qty = Number($("stockQty").value);
+  const item = $("stockItem").value, unit = $("stockUnit").value;
+  if (!Number.isFinite(qty) || qty <= 0) return notify("أدخل كمية توريد أكبر من صفر.");
+  const movement = { id: makeId(), type: "stock_in", item, unit, qty, date: $("stockDate").value || todayISO(), note: $("stockNote").value.trim(), createdAt: new Date().toISOString() };
+  stockMovements.unshift(movement);
+  if (!persistInventory()) { stockMovements.shift(); return; }
+  $("stockForm").reset(); $("stockDate").value = todayISO();
+  renderAll(); notify("تمت إضافة الكمية إلى المخزون.");
+});
+$("stockHistoryBody").addEventListener("click", e => {
+  const button = e.target.closest("[data-stock-delete]");
+  if (!button) return;
+  if (!confirm("حذف توريد المخزون؟ سيعاد احتساب الرصيد وقد يؤثر ذلك على إمكانية تسجيل الردود.")) return;
+  const previous = stockMovements;
+  stockMovements = stockMovements.filter(m => m.id !== button.dataset.stockDelete);
+  if (persistInventory()) { renderAll(); notify("تم حذف التوريد وإعادة احتساب المخزون."); }
+  else stockMovements = previous;
+});
 $("receiptDate").value = todayISO();
 $("paymentDate").value = todayISO();
 setDeliveryFields();

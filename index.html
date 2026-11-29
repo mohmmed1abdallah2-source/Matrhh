@@ -34,6 +34,7 @@
       <button class="tab active" data-tab="dispatch" type="button">تسجيل رد</button>
       <button class="tab" data-tab="receipts" type="button">سند قبض</button>
       <button class="tab" data-tab="payments" type="button">سند صرف</button>
+      <button class="tab" data-tab="inventory" type="button">المخزون والتوريد</button>
       <button class="tab" data-tab="accounts" type="button">حسابات العملاء</button>
       <button class="tab" data-tab="history" type="button">سجل الحركة</button>
       <button class="tab" data-tab="vehicles" type="button">القلابات</button>
@@ -63,6 +64,20 @@
       </form>
     </section>
 
+    <section id="panel-inventory" class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">حركة الأصناف</p><h2>مخزون المطراح والتوريد</h2><p class="muted">الرصيد محسوب لكل صنف ووحدة قياس، ويُخصم عند تسجيل الرد.</p></div></div>
+      <form id="stockForm" class="form-grid">
+        <div class="field"><label for="stockItem">الصنف *</label><select id="stockItem" required><option>نيس</option><option>كري</option><option>بلك</option><option>رمل / دفان</option><option>إسمنت</option><option>حديد</option><option>مواد أخرى</option></select></div>
+        <div class="field"><label for="stockUnit">وحدة القياس *</label><select id="stockUnit" required><option>رد دينا</option><option>رد قلاب عادي</option><option>رد قلاب سكس</option><option>ألف بلكة</option><option>طن</option><option>كيس</option><option>حبة</option><option>متر مكعب</option></select></div>
+        <div class="field"><label for="stockQty">الكمية الموردة *</label><input id="stockQty" type="number" min="0.001" step="0.001" required placeholder="مثال: 2"></div>
+        <div class="field"><label for="stockDate">تاريخ التوريد</label><input id="stockDate" type="date" required></div>
+        <div class="field full"><label for="stockNote">مصدر التوريد / ملاحظة</label><input id="stockNote" maxlength="250" placeholder="مثال: رد قلاب سكس من الكسارة أو ألف بلكة من المصنع"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">إضافة للمخزون</button></div>
+      </form>
+      <h3 class="subheading">الرصيد المتاح</h3><div id="inventoryList" class="fleet-list"></div>
+      <h3 class="subheading">سجل التوريدات</h3>
+      <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>المصدر / البيان</th><th>إجراء</th></tr></thead><tbody id="stockHistoryBody"></tbody></table></div>
+    </section>
     <section id="panel-receipts" class="panel">
       <div class="panel-heading"><div><p class="eyebrow">تحصيل من عميل</p><h2>سند قبض</h2></div></div>
       <form id="receiptForm" class="form-grid">

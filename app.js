@@ -18,8 +18,8 @@ function loadRecords() {
 function isValidRecord(r) {
   return r && typeof r === "object" && typeof r.id === "string" &&
     ["dispatch", "receipt", "payment"].includes(r.type) &&
-    typeof r.customer === "string" && typeof r.currency === "string" &&
-    Object.hasOwn(CURRENCIES, r.currency) && Number.isSafeInteger(r.amountCents) &&
+    typeof r.customer === "string" && r.customer.trim().length > 0 && typeof r.currency === "string" &&
+    Object.hasOwn(CURRENCIES, r.currency) && Number.isSafeInteger(r.amountCents) && r.amountCents >= 0 &&
     typeof r.date === "string";
 }
 function persist() {

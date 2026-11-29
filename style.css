@@ -22,3 +22,5 @@ button,input,select{font:inherit}.topbar{display:flex;align-items:center;justify
 .account-actions{margin-top:12px}.statement-table-wrap{margin-top:14px;max-height:380px;overflow:auto}
 .statement-table-wrap table{min-width:650px}.statement-table-wrap td{vertical-align:top}
 @media(max-width:700px){.statement-heading{align-items:flex-start;flex-direction:column}.statement-actions{width:100%}.statement-actions .btn{flex:1}}
+
+.stock-balance{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0f1a2a}.stock-balance strong{font-size:15px}.stock-balance .stock-qty{font-weight:800;color:var(--green)}.stock-balance .stock-qty.low{color:var(--red)}.stock-balance small{display:block;color:var(--muted);margin-top:3px}

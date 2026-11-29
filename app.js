@@ -50,7 +50,7 @@ function renderInventory() {
   $("inventoryList").innerHTML = balances.length ? balances.map(x =>
     '<article class="stock-balance"><div><strong>'+escapeHTML(x.item)+'</strong><small>الوحدة: '+escapeHTML(x.unit)+'</small></div><strong class="stock-qty '+(x.qty < 0 ? "low" : "")+'">'+escapeHTML(String(Number(x.qty.toFixed(3))))+' '+escapeHTML(x.unit)+'</strong></article>'
   ).join("") : '<p class="empty">لا توجد حركات مخزون بعد. سجّل رصيداً افتتاحياً من نموذج التوريد.</p>';
-  $("stockHistoryBody").innerHTML = stockMovements.length ? stockMovements.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(m =>
+  $("stockHistoryBody").innerHTML = stockMovements.length ? stockMovements.slice().sort((a,b)=>String(b.createdAt || b.date).localeCompare(String(a.createdAt || a.date))).map(m =>
     '<tr><td>'+escapeHTML(m.date)+'</td><td>'+escapeHTML(m.item)+'</td><td>'+escapeHTML(m.unit)+'</td><td class="amount-positive">+'+escapeHTML(String(m.qty))+'</td><td>'+escapeHTML(m.note || "—")+'</td><td><button class="delete-btn" type="button" data-stock-delete="'+escapeHTML(m.id)+'">حذف</button></td></tr>'
   ).join("") : '<tr><td colspan="6" class="empty">لا توجد توريدات مسجلة.</td></tr>';
 }

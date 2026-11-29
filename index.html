@@ -27,23 +27,32 @@
 
   <main class="page">
     <section class="intro">
-      <div><p class="eyebrow">لوحة التشغيل</p><h1>إدارة المطراح</h1><p class="muted">سجل الردود، تابع التحصيل، واعرف رصيد كل عميل بكل عملة.</p></div>
+      <div><p class="eyebrow">لوحة التشغيل</p><h1>إدارة المطراح</h1><p class="muted">واجهة تشغيل موحدة للردود والتحصيل والأرصدة والمخزون وإدارة الأسطول.</p></div>
       <div class="today-card"><span>تاريخ اليوم</span><strong id="todayText">—</strong></div>
     </section>
 
     <section id="summaryCards" class="summary-grid" aria-label="ملخص العمليات"></section>
 
-    <nav class="tabs" aria-label="أقسام النظام">
-      <button class="tab active" data-tab="dispatch" type="button">تسجيل رد</button>
-      <button class="tab" data-tab="receipts" type="button">سند قبض</button>
-      <button class="tab" data-tab="payments" type="button">سند صرف</button>
-      <button class="tab" data-tab="inventory" type="button">المخزون والتوريد</button>
-      <button class="tab" data-tab="accounts" type="button">حسابات العملاء</button>
-      <button class="tab" data-tab="history" type="button">سجل الحركة</button>
-      <button class="tab" data-tab="vehicles" type="button">القلابات</button>
-      <button class="tab" data-tab="drivers" type="button">السائقون</button>
-      <button class="tab" data-tab="fleet" type="button">الديزل والمصاريف</button>
+    <nav class="main-tabs" aria-label="الأقسام الرئيسية">
+      <button class="main-tab active" data-main-tab="operations" type="button"><span class="main-tab-icon">↗</span><span><strong>العمليات والأرصدة</strong><small>الردود والتحصيل والأسطول</small></span></button>
+      <button class="main-tab" data-main-tab="records" type="button"><span class="main-tab-icon">▤</span><span><strong>سجل الحركات والتقارير</strong><small>مراجعة العمليات السابقة</small></span></button>
+      <button class="main-tab" data-main-tab="inventory" type="button"><span class="main-tab-icon">▦</span><span><strong>المخزون والتوريد</strong><small>الكميات والتوريدات</small></span></button>
     </nav>
+    <div class="subtabs" data-subtabs="operations" aria-label="قائمة العمليات">
+      <button class="tab active" data-group="operations" data-tab="dispatch" type="button">تسجيل رد</button>
+      <button class="tab" data-group="operations" data-tab="receipts" type="button">سند قبض</button>
+      <button class="tab" data-group="operations" data-tab="payments" type="button">سند صرف</button>
+      <button class="tab" data-group="operations" data-tab="accounts" type="button">حسابات العملاء</button>
+      <button class="tab" data-group="operations" data-tab="vehicles" type="button">القلابات</button>
+      <button class="tab" data-group="operations" data-tab="drivers" type="button">السائقون</button>
+      <button class="tab" data-group="operations" data-tab="fleet" type="button">الديزل والمصاريف</button>
+    </div>
+    <div class="subtabs" data-subtabs="records" hidden aria-label="قائمة السجلات">
+      <button class="tab" data-group="records" data-tab="history" type="button">سجل العمليات والسندات</button>
+    </div>
+    <div class="subtabs" data-subtabs="inventory" hidden aria-label="قائمة المخزون">
+      <button class="tab" data-group="inventory" data-tab="inventory" type="button">المخزون والتوريد</button>
+    </div>
 
     <section id="panel-dispatch" class="panel active">
       <div class="panel-heading"><div><p class="eyebrow">عملية جديدة</p><h2>تسجيل رد / توريد</h2></div></div>

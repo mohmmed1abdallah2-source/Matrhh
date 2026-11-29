@@ -480,7 +480,10 @@ $("dispatchForm").addEventListener("submit", e => {
   e.preventDefault();
   const customer = $("customerName").value.trim();
   const amountCents = dispatchAmount();
-  if (!customer || amountCents === null) return notify("أدخل اسم العميل والكمية والأسعار بصورة صحيحة.");\n  const item = $("itemType").value, unit = $("unitType").value, qty = Number($("qty").value);\n  const available = availableStock(item, unit);\n  if (available + 1e-9 < qty) return notify("الرصيد غير كافٍ: المتاح " + available + " " + unit + ". سجّل التوريد أولاً.");
+  if (!customer || amountCents === null) return notify("أدخل اسم العميل والكمية والأسعار بصورة صحيحة.");
+  const item = $("itemType").value, unit = $("unitType").value, qty = Number($("qty").value);
+  const available = availableStock(item, unit);
+  if (available + 1e-9 < qty) return notify("الرصيد غير كافٍ: المتاح " + available + " " + unit + ". سجّل التوريد أولاً.");
   const record = {
     type:"dispatch", date:todayISO(), customer, site:$("siteLocation").value.trim(),
     currency:$("currency").value, amountCents, item:$("itemType").value,
